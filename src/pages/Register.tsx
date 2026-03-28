@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Register() {
   const [name, setName] = useState('');
@@ -12,6 +13,11 @@ export default function Register() {
   const [showPw, setShowPw] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { register, isAuthenticated } = useAuth();
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,8 +25,18 @@ export default function Register() {
       toast({ title: 'Erro', description: 'As senhas não coincidem.', variant: 'destructive' });
       return;
     }
-    toast({ title: 'Conta criada', description: 'Bem-vindo ao Aurum Invest.' });
-    navigate('/dashboard');
+
+    try {
+      register({ name, email, password });
+      toast({ title: 'Conta criada', description: 'Seu acesso ao Domus Capital está pronto.' });
+      navigate('/dashboard', { replace: true });
+    } catch (error) {
+      toast({
+        title: 'Erro no cadastro',
+        description: error instanceof Error ? error.message : 'Não foi possível criar a conta.',
+        variant: 'destructive',
+      });
+    }
   };
 
   return (

@@ -1,21 +1,38 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { DEMO_EMAIL, DEMO_PASSWORD } from '@/data/seed';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
+  const { login, isAuthenticated } = useAuth();
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast({ title: 'Login realizado', description: 'Bem-vindo ao Aurum Invest.' });
-    navigate('/dashboard');
+
+    try {
+      login({ email, password });
+      toast({ title: 'Login realizado', description: 'Bem-vindo ao Domus Capital.' });
+      navigate(location.state?.from ?? '/dashboard', { replace: true });
+    } catch (error) {
+      toast({
+        title: 'Erro no login',
+        description: error instanceof Error ? error.message : 'Não foi possível autenticar.',
+        variant: 'destructive',
+      });
+    }
   };
 
   return (
@@ -25,7 +42,7 @@ export default function Login() {
           <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-4">
             <span className="text-primary-foreground font-bold text-xl font-heading">A</span>
           </div>
-          <h1 className="text-2xl font-heading font-semibold text-foreground">Aurum Invest</h1>
+          <h1 className="text-2xl font-heading font-semibold text-foreground">Domus Capital</h1>
           <p className="text-muted-foreground text-sm mt-1">Inteligência em investimentos imobiliários</p>
         </div>
 
@@ -63,6 +80,11 @@ export default function Login() {
         </form>
 
         <div className="mt-6 text-center space-y-2">
+          <div className="rounded-xl border border-border bg-card/60 px-4 py-3 text-left">
+            <p className="text-xs uppercase tracking-[0.2em] text-primary mb-2">Acesso demo</p>
+            <p className="text-sm text-muted-foreground">E-mail: <span className="text-foreground">{DEMO_EMAIL}</span></p>
+            <p className="text-sm text-muted-foreground">Senha: <span className="text-foreground">{DEMO_PASSWORD}</span></p>
+          </div>
           <Link to="/recuperar-senha" className="text-sm text-primary hover:text-primary-hover transition-colors">Esqueci minha senha</Link>
           <p className="text-sm text-muted-foreground">
             Não tem conta?{' '}

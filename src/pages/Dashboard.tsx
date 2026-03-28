@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { BarChart3, TrendingUp, Calculator, Clock, PlusCircle } from 'lucide-react';
 import { useSimulations } from '@/contexts/SimulationContext';
-import { calcCosts, formatCurrency, formatPercent, formatDate } from '@/data/mockData';
+import { formatCurrency, formatPercent, formatDate } from '@/lib/formatters';
+import { calculateSimulation } from '@/lib/simulation-calculations';
 import { StatCard } from '@/components/StatCard';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ export default function Dashboard() {
   const { simulations } = useSimulations();
 
   const totalSims = simulations.length;
-  const allCalcs = simulations.map(s => calcCosts(s));
+  const allCalcs = simulations.map((simulation) => calculateSimulation(simulation));
   const totalProfit = allCalcs.reduce((sum, c) => sum + c.netProfit, 0);
   const avgRoi = allCalcs.length > 0 ? allCalcs.reduce((sum, c) => sum + c.roi, 0) / allCalcs.length : 0;
   const lastSim = simulations[0];
@@ -41,7 +42,7 @@ export default function Dashboard() {
         <h2 className="text-lg font-heading font-semibold text-foreground mb-4">Performance por Simulação</h2>
         <div className="space-y-3">
           {simulations.slice(0, 5).map((sim) => {
-            const c = calcCosts(sim);
+            const c = calculateSimulation(sim);
             const maxProfit = Math.max(...allCalcs.map(cc => Math.abs(cc.netProfit)), 1);
             const barWidth = Math.max(5, Math.abs(c.netProfit) / maxProfit * 100);
             const isPositive = c.netProfit >= 0;
@@ -74,7 +75,7 @@ export default function Dashboard() {
         ) : (
           <div className="divide-y divide-border">
             {simulations.slice(0, 4).map((sim) => {
-              const c = calcCosts(sim);
+              const c = calculateSimulation(sim);
               return (
                 <Link key={sim.id} to={`/simulacao/${sim.id}`} className="flex items-center justify-between py-3 hover:bg-secondary/50 -mx-3 px-3 rounded-lg transition-colors">
                   <div>

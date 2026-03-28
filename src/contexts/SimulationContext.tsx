@@ -1,63 +1,77 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import { Simulation, mockSimulations, getDefaultSimulation } from '@/data/mockData';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  createSimulation,
+  deleteSimulationById,
+  duplicateSimulationById,
+  getSimulationById,
+  listSimulations,
+  updateSimulationById,
+} from "@/services/simulation-service";
+import { Simulation, SimulationFormValues } from "@/types/simulation";
 
 interface SimulationContextType {
   simulations: Simulation[];
-  addSimulation: (sim: Omit<Simulation, 'id'>) => string;
-  updateSimulation: (id: string, sim: Partial<Simulation>) => void;
+  addSimulation: (sim: SimulationFormValues) => string;
+  updateSimulation: (id: string, sim: Partial<SimulationFormValues>) => void;
   deleteSimulation: (id: string) => void;
   duplicateSimulation: (id: string) => string;
   getSimulation: (id: string) => Simulation | undefined;
+  refreshSimulations: () => void;
 }
 
 const SimulationContext = createContext<SimulationContextType | null>(null);
 
 export function SimulationProvider({ children }: { children: React.ReactNode }) {
-  const [simulations, setSimulations] = useState<Simulation[]>(mockSimulations);
+  const { user } = useAuth();
+  const userId = user?.id ?? "";
+  const [simulations, setSimulations] = useState<Simulation[]>([]);
 
-  const addSimulation = useCallback((sim: Omit<Simulation, 'id'>) => {
-    const id = Date.now().toString();
-    setSimulations(prev => [{ ...sim, id }, ...prev]);
-    return id;
-  }, []);
+  const refreshSimulations = useCallback(() => {
+    if (!userId) {
+      setSimulations([]);
+      return;
+    }
 
-  const updateSimulation = useCallback((id: string, updates: Partial<Simulation>) => {
-    setSimulations(prev => prev.map(s => s.id === id ? { ...s, ...updates, updatedAt: new Date().toISOString().split('T')[0] } : s));
-  }, []);
+    setSimulations(listSimulations(userId));
+  }, [userId]);
 
-  const deleteSimulation = useCallback((id: string) => {
-    setSimulations(prev => prev.filter(s => s.id !== id));
-  }, []);
+  useEffect(() => {
+    refreshSimulations();
+  }, [refreshSimulations]);
 
-  const duplicateSimulation = useCallback((id: string) => {
-    const original = simulations.find(s => s.id === id);
-    if (!original) return '';
-    const newId = Date.now().toString();
-    const copy: Simulation = {
-      ...original,
-      id: newId,
-      name: `${original.name} (cópia)`,
-      createdAt: new Date().toISOString().split('T')[0],
-      updatedAt: new Date().toISOString().split('T')[0],
-      status: 'rascunho',
-    };
-    setSimulations(prev => [copy, ...prev]);
-    return newId;
-  }, [simulations]);
-
-  const getSimulation = useCallback((id: string) => {
-    return simulations.find(s => s.id === id);
-  }, [simulations]);
-
-  return (
-    <SimulationContext.Provider value={{ simulations, addSimulation, updateSimulation, deleteSimulation, duplicateSimulation, getSimulation }}>
-      {children}
-    </SimulationContext.Provider>
+  const value = useMemo<SimulationContextType>(
+    () => ({
+      simulations,
+      addSimulation: (simulation) => {
+        const newId = createSimulation(userId, simulation);
+        refreshSimulations();
+        return newId;
+      },
+      updateSimulation: (id, updates) => {
+        updateSimulationById(userId, id, updates);
+        refreshSimulations();
+      },
+      deleteSimulation: (id) => {
+        deleteSimulationById(userId, id);
+        refreshSimulations();
+      },
+      duplicateSimulation: (id) => {
+        const newId = duplicateSimulationById(userId, id);
+        refreshSimulations();
+        return newId;
+      },
+      getSimulation: (id) => getSimulationById(userId, id),
+      refreshSimulations,
+    }),
+    [refreshSimulations, simulations, userId],
   );
+
+  return <SimulationContext.Provider value={value}>{children}</SimulationContext.Provider>;
 }
 
 export function useSimulations() {
   const ctx = useContext(SimulationContext);
-  if (!ctx) throw new Error('useSimulations must be used within SimulationProvider');
+  if (!ctx) throw new Error("useSimulations must be used within SimulationProvider");
   return ctx;
 }

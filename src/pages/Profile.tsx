@@ -1,14 +1,20 @@
-import { mockUser } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
 import { LogOut, Crown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Profile() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user, logout } = useAuth();
+
+  if (!user) {
+    return null;
+  }
 
   const handleLogout = () => {
+    logout();
     toast({ title: 'Sessão encerrada' });
     navigate('/login');
   };
@@ -20,27 +26,27 @@ export default function Profile() {
       <div className="rounded-xl border border-border bg-card p-6 mb-6">
         <div className="flex items-center gap-4 mb-6">
           <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
-            <span className="text-lg font-bold text-primary-foreground">{mockUser.avatarInitials}</span>
+            <span className="text-lg font-bold text-primary-foreground">{user.avatarInitials}</span>
           </div>
           <div>
-            <p className="text-lg font-semibold text-foreground">{mockUser.name}</p>
-            <p className="text-sm text-muted-foreground">{mockUser.email}</p>
+            <p className="text-lg font-semibold text-foreground">{user.name}</p>
+            <p className="text-sm text-muted-foreground">{user.email}</p>
           </div>
         </div>
 
         <div className="space-y-4">
           <div className="flex items-center justify-between py-3 border-b border-border/50">
             <span className="text-sm text-muted-foreground">Nome</span>
-            <span className="text-sm text-foreground">{mockUser.name}</span>
+            <span className="text-sm text-foreground">{user.name}</span>
           </div>
           <div className="flex items-center justify-between py-3 border-b border-border/50">
             <span className="text-sm text-muted-foreground">E-mail</span>
-            <span className="text-sm text-foreground">{mockUser.email}</span>
+            <span className="text-sm text-foreground">{user.email}</span>
           </div>
           <div className="flex items-center justify-between py-3">
             <span className="text-sm text-muted-foreground">Plano atual</span>
             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-              <Crown className="h-4 w-4" /> {mockUser.plan}
+              <Crown className="h-4 w-4" /> {user.plan}
             </span>
           </div>
         </div>

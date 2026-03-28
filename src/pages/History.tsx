@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Eye, Pencil, Copy, Trash2 } from 'lucide-react';
 import { useSimulations } from '@/contexts/SimulationContext';
-import { calcCosts, formatCurrency, formatPercent, formatDate } from '@/data/mockData';
+import { formatCurrency, formatPercent, formatDate } from '@/lib/formatters';
+import { calculateSimulation } from '@/lib/simulation-calculations';
 import { EmptyState } from '@/components/EmptyState';
 import { DeleteDialog } from '@/components/DeleteDialog';
 import { Button } from '@/components/ui/button';
@@ -89,7 +90,7 @@ export default function History() {
               </thead>
               <tbody className="divide-y divide-border/50">
                 {filtered.map(sim => {
-                  const c = calcCosts(sim);
+                  const c = calculateSimulation(sim);
                   return (
                     <tr key={sim.id} className="hover:bg-secondary/30 transition-colors">
                       <td className="px-5 py-3.5 text-sm font-medium text-foreground">{sim.name}</td>
@@ -116,7 +117,7 @@ export default function History() {
           {/* Mobile cards */}
           <div className="md:hidden space-y-3">
             {filtered.map(sim => {
-              const c = calcCosts(sim);
+              const c = calculateSimulation(sim);
               return (
                 <div key={sim.id} className="rounded-xl border border-border bg-card p-4">
                   <div className="flex items-start justify-between mb-3">

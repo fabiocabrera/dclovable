@@ -1,6 +1,6 @@
 import { LayoutDashboard, PlusCircle, History, User, LogOut } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Sidebar,
   SidebarContent,
@@ -12,6 +12,8 @@ import {
   SidebarFooter,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
 
 const navItems = [
   { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
@@ -24,6 +26,15 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+  const { toast } = useToast();
+
+  const handleLogout = () => {
+    logout();
+    toast({ title: 'Sessão encerrada' });
+    navigate('/login');
+  };
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
@@ -33,7 +44,7 @@ export function AppSidebar() {
         </div>
         {!collapsed && (
           <div>
-            <h1 className="text-base font-heading font-semibold text-foreground tracking-tight">Aurum Invest</h1>
+            <h1 className="text-base font-heading font-semibold text-foreground tracking-tight">Domus Capital</h1>
           </div>
         )}
       </div>
@@ -65,7 +76,10 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter className="p-3">
         {!collapsed && (
-          <button className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary transition-all w-full">
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary transition-all w-full"
+          >
             <LogOut className="h-5 w-5" />
             <span>Sair</span>
           </button>

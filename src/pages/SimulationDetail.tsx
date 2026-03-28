@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Pencil, Copy, Trash2 } from 'lucide-react';
 import { useSimulations } from '@/contexts/SimulationContext';
-import { calcCosts, formatCurrency, formatPercent, formatDate } from '@/data/mockData';
+import { formatCurrency, formatPercent, formatDate } from '@/lib/formatters';
+import { calculateSimulation } from '@/lib/simulation-calculations';
 import { SimulationRow } from '@/components/SimulationRow';
 import { DeleteDialog } from '@/components/DeleteDialog';
 import { Button } from '@/components/ui/button';
@@ -25,7 +26,7 @@ export default function SimulationDetail() {
     );
   }
 
-  const c = calcCosts(sim);
+  const c = calculateSimulation(sim);
 
   const handleDelete = () => {
     deleteSimulation(sim.id);
@@ -116,7 +117,7 @@ export default function SimulationDetail() {
         </div>
         <SimulationRow label="Lucro bruto para tributação" value={formatCurrency(c.grossProfit)} />
         <SimulationRow label="Imposto de ganho de capital (15%)" value={formatCurrency(c.tax)} negative={c.tax > 0} />
-        <SimulationRow label="Saldo credor" value={formatCurrency(c.grossProfit - c.tax)} />
+        <SimulationRow label="Saldo credor" value={formatCurrency(c.taxableBalance)} />
         <SimulationRow label="Lucro após o imposto" value={formatCurrency(c.netProfit)} isTotal positive={c.netProfit > 0} negative={c.netProfit < 0} />
         <SimulationRow label="Lucro total em %" value={formatPercent(c.roi)} isTotal highlight positive={c.roi > 0} negative={c.roi < 0} />
       </section>
